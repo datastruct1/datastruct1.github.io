@@ -1,0 +1,672 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "supply-p101-failure",
+      "name": "主供应泵 P101 运行故障",
+      "severity": "high",
+      "flows": [
+        "supply-main",
+        "supply-aux"
+      ],
+      "page": "lfss",
+      "weight": 30,
+      "trigger": {
+        "minElapsedSec": 12,
+        "requireRunning": [
+          "P101"
+        ]
+      },
+      "presetDevices": {
+        "V1102": true,
+        "M1201": true,
+        "FL100": true,
+        "V1201": true,
+        "P101": true,
+        "D1201": true,
+        "V1202": false,
+        "P102": false,
+        "D1202": false,
+        "V1203": true,
+        "V1206": true,
+        "V1207": true,
+        "V1231": true,
+        "M1301": true,
+        "Engine01": true,
+        "V1232": true,
+        "M1302": true,
+        "Engine02": true
+      },
+      "inject": {
+        "faults": [
+          {
+            "deviceId": "P101",
+            "kind": "failure",
+            "message": "1号燃料供应泵 P101 运行故障"
+          }
+        ],
+        "suppressAutoSettings": [
+          "autoFuelPump"
+        ],
+        "alarmText": "P101 主供应泵故障停机，请隔离故障支路并切换至备用泵 P102。"
+      },
+      "resolve": {
+        "timeoutSec": 90,
+        "afterResolve": "continue",
+        "penaltyOnFail": 15,
+        "hint": "先关闭 P101、V1201、D1201 隔离故障泵，再开启 V1202、D1202 并启动备用泵 P102。",
+        "checks": [
+          {
+            "deviceId": "P101",
+            "expect": "closed",
+            "weight": 0.3,
+            "label": "关闭故障泵 P101"
+          },
+          {
+            "deviceId": "V1201",
+            "expect": "closed",
+            "weight": 0.1,
+            "label": "关闭入口阀 V1201"
+          },
+          {
+            "deviceId": "D1201",
+            "expect": "closed",
+            "weight": 0.1,
+            "label": "关闭出口阀 D1201"
+          },
+          {
+            "deviceId": "V1202",
+            "expect": "open",
+            "weight": 0.1,
+            "label": "开启备用入口阀 V1202"
+          },
+          {
+            "deviceId": "D1202",
+            "expect": "open",
+            "weight": 0.1,
+            "label": "开启备用出口阀 D1202"
+          },
+          {
+            "deviceId": "P102",
+            "expect": "open",
+            "weight": 0.3,
+            "label": "启动备用泵 P102"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supply-p102-failure",
+      "name": "副供应泵 P102 运行故障",
+      "severity": "high",
+      "flows": [
+        "supply-main",
+        "supply-aux"
+      ],
+      "page": "lfss",
+      "weight": 30,
+      "trigger": {
+        "minElapsedSec": 12,
+        "requireRunning": [
+          "P102"
+        ]
+      },
+      "presetDevices": {
+        "V1102": true,
+        "M1201": true,
+        "FL100": true,
+        "V1202": true,
+        "P102": true,
+        "D1202": true,
+        "V1201": false,
+        "P101": false,
+        "D1201": false,
+        "V1203": true,
+        "V1206": true,
+        "V1207": true,
+        "V1231": true,
+        "M1301": true,
+        "Engine01": true,
+        "V1232": true,
+        "M1302": true,
+        "Engine02": true
+      },
+      "inject": {
+        "faults": [
+          {
+            "deviceId": "P102",
+            "kind": "failure",
+            "message": "2号燃料供应泵 P102 运行故障"
+          }
+        ],
+        "suppressAutoSettings": [
+          "autoFuelPump"
+        ],
+        "alarmText": "P102 副供应泵故障停机，请隔离故障支路并切换至主泵 P101。"
+      },
+      "resolve": {
+        "timeoutSec": 90,
+        "afterResolve": "continue",
+        "penaltyOnFail": 15,
+        "hint": "先关闭 P102、V1202、D1202 隔离故障泵，再开启 V1201、D1201 并启动主泵 P101。",
+        "checks": [
+          {
+            "deviceId": "P102",
+            "expect": "closed",
+            "weight": 0.3,
+            "label": "关闭故障泵 P102"
+          },
+          {
+            "deviceId": "V1202",
+            "expect": "closed",
+            "weight": 0.1,
+            "label": "关闭入口阀 V1202"
+          },
+          {
+            "deviceId": "D1202",
+            "expect": "closed",
+            "weight": 0.1,
+            "label": "关闭出口阀 D1202"
+          },
+          {
+            "deviceId": "V1201",
+            "expect": "open",
+            "weight": 0.1,
+            "label": "开启主泵入口阀 V1201"
+          },
+          {
+            "deviceId": "D1201",
+            "expect": "open",
+            "weight": 0.1,
+            "label": "开启主泵出口阀 D1201"
+          },
+          {
+            "deviceId": "P101",
+            "expect": "open",
+            "weight": 0.3,
+            "label": "启动主泵 P101"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lfss-methanol-leak",
+      "name": "燃料准备间甲醇泄漏",
+      "severity": "critical",
+      "flows": [
+        "supply-main",
+        "supply-aux"
+      ],
+      "page": "lfss",
+      "weight": 18,
+      "trigger": {
+        "minElapsedSec": 18,
+        "requireRunning": [
+          "M1201"
+        ]
+      },
+      "presetDevices": {
+        "V1102": true,
+        "M1201": true,
+        "FL100": true,
+        "V1201": true,
+        "P101": true,
+        "D1201": true,
+        "V1203": true,
+        "V1206": true,
+        "V1207": true,
+        "V1231": true,
+        "M1301": true,
+        "Engine01": true,
+        "V1232": true,
+        "M1302": true,
+        "Engine02": true
+      },
+      "inject": {
+        "faults": [
+          {
+            "deviceId": "M1201",
+            "kind": "leak",
+            "message": "燃料准备间甲醇泄漏"
+          },
+          {
+            "deviceId": "Di41",
+            "kind": "freeze",
+            "value": 40,
+            "message": "燃料准备间可燃气体高高报警（40 %LEL）"
+          }
+        ],
+        "suppressAutoSettings": [
+          "autoFuelCutoff",
+          "autoFuelPump"
+        ],
+        "alarmText": "燃料准备间检测到甲醇泄漏（Di41 ≥ 40 %LEL），请立即停泵并关闭全线供应切断阀！"
+      },
+      "resolve": {
+        "timeoutSec": 90,
+        "afterResolve": "emergency-stop",
+        "penaltyOnFail": 20,
+        "hint": "立即停止供应泵 P101/P102，并关闭切断阀 V1102、M1201、V1203、M1301、M1302 完成全线隔离。",
+        "checks": [
+          {
+            "deviceId": "P101",
+            "expect": "closed",
+            "weight": 0.15,
+            "label": "停止 P101"
+          },
+          {
+            "deviceId": "P102",
+            "expect": "closed",
+            "weight": 0.1,
+            "label": "停止 P102"
+          },
+          {
+            "deviceId": "V1102",
+            "expect": "closed",
+            "weight": 0.15,
+            "label": "关闭 V1102"
+          },
+          {
+            "deviceId": "M1201",
+            "expect": "closed",
+            "weight": 0.2,
+            "label": "关闭总切断阀 M1201"
+          },
+          {
+            "deviceId": "V1203",
+            "expect": "closed",
+            "weight": 0.1,
+            "label": "关闭 V1203"
+          },
+          {
+            "deviceId": "M1301",
+            "expect": "closed",
+            "weight": 0.15,
+            "label": "关闭 M1301"
+          },
+          {
+            "deviceId": "M1302",
+            "expect": "closed",
+            "weight": 0.15,
+            "label": "关闭 M1302"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lfss-fan-failure",
+      "name": "燃料准备间主风机故障",
+      "severity": "warning",
+      "flows": [
+        "supply-main",
+        "supply-aux",
+        "supply-purge"
+      ],
+      "page": "lfss",
+      "weight": 22,
+      "trigger": {
+        "minElapsedSec": 12,
+        "requireRunning": [
+          "FanForPit2AMaster"
+        ]
+      },
+      "presetDevices": {
+        "FanForPit2AMaster": true,
+        "FanForPit2ABackup": false
+      },
+      "inject": {
+        "faults": [
+          {
+            "deviceId": "FanForPit2AMaster",
+            "kind": "failure",
+            "message": "燃料准备间主风机 FanForPit2AMaster 故障"
+          }
+        ],
+        "suppressAutoSettings": [
+          "autoPreparationFan"
+        ],
+        "alarmText": "燃料准备间主风机 FanForPit2AMaster 故障，请打开通风系统切换至备用风机 FanForPit2ABackup。"
+      },
+      "resolve": {
+        "timeoutSec": 75,
+        "afterResolve": "continue",
+        "penaltyOnFail": 10,
+        "hint": "打开“通风系统”，隔离燃料准备间主风机并启动备用风机 FanForPit2ABackup。",
+        "checks": [
+          {
+            "deviceId": "FanForPit2AMaster",
+            "expect": "closed",
+            "weight": 0.4,
+            "label": "隔离主风机 FanForPit2AMaster"
+          },
+          {
+            "deviceId": "FanForPit2ABackup",
+            "expect": "open",
+            "weight": 0.6,
+            "label": "启动备用风机 FanForPit2ABackup"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cofferdam-fan-failure",
+      "name": "燃料隔离空舱主风机故障",
+      "severity": "warning",
+      "flows": [
+        "bunkering",
+        "bunkering-purge"
+      ],
+      "page": "fuel-tank",
+      "weight": 25,
+      "trigger": {
+        "minElapsedSec": 12,
+        "requireRunning": [
+          "FanForPit1AMaster"
+        ]
+      },
+      "presetDevices": {
+        "FanForPit1AMaster": true,
+        "FanForPit1ABackup": false
+      },
+      "inject": {
+        "faults": [
+          {
+            "deviceId": "FanForPit1AMaster",
+            "kind": "failure",
+            "message": "燃料隔离空舱主风机 FanForPit1AMaster 故障"
+          }
+        ],
+        "suppressAutoSettings": [
+          "autoCofferdamFan"
+        ],
+        "alarmText": "燃料隔离空舱主风机 FanForPit1AMaster 故障，请打开通风系统切换至备用风机 FanForPit1ABackup。"
+      },
+      "resolve": {
+        "timeoutSec": 75,
+        "afterResolve": "continue",
+        "penaltyOnFail": 10,
+        "hint": "打开“通风系统”，隔离燃料隔离空舱主风机并启动备用风机 FanForPit1ABackup。",
+        "checks": [
+          {
+            "deviceId": "FanForPit1AMaster",
+            "expect": "closed",
+            "weight": 0.4,
+            "label": "隔离主风机 FanForPit1AMaster"
+          },
+          {
+            "deviceId": "FanForPit1ABackup",
+            "expect": "open",
+            "weight": 0.6,
+            "label": "启动备用风机 FanForPit1ABackup"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nitrogen-fan-failure",
+      "name": "氮气间主风机故障",
+      "severity": "warning",
+      "flows": [
+        "ship-inerting",
+        "bunkering-purge",
+        "supply-purge"
+      ],
+      "page": "nitrogen",
+      "weight": 25,
+      "trigger": {
+        "minElapsedSec": 12,
+        "requireRunning": [
+          "FanForPit7AMaster"
+        ]
+      },
+      "presetDevices": {
+        "FanForPit7AMaster": true,
+        "FanForPit7ABackup": false
+      },
+      "inject": {
+        "faults": [
+          {
+            "deviceId": "FanForPit7AMaster",
+            "kind": "failure",
+            "message": "氮气间主风机 FanForPit7AMaster 故障"
+          }
+        ],
+        "suppressAutoSettings": [
+          "autoNitrogenFan"
+        ],
+        "alarmText": "氮气间主风机 FanForPit7AMaster 故障，请打开通风系统切换至备用风机 FanForPit7ABackup。"
+      },
+      "resolve": {
+        "timeoutSec": 75,
+        "afterResolve": "continue",
+        "penaltyOnFail": 10,
+        "hint": "打开“通风系统”，隔离氮气间主风机并启动备用风机 FanForPit7ABackup。",
+        "checks": [
+          {
+            "deviceId": "FanForPit7AMaster",
+            "expect": "closed",
+            "weight": 0.4,
+            "label": "隔离主风机 FanForPit7AMaster"
+          },
+          {
+            "deviceId": "FanForPit7ABackup",
+            "expect": "open",
+            "weight": 0.6,
+            "label": "启动备用风机 FanForPit7ABackup"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bunkering-high-level",
+      "name": "储罐高高液位越限报警（Lit101 ≥ 98%）",
+      "severity": "critical",
+      "flows": [
+        "bunkering"
+      ],
+      "page": "fuel-tank",
+      "weight": 25,
+      "trigger": {
+        "minElapsedSec": 15,
+        "requireRunning": [
+          "M1102",
+          "M1602"
+        ]
+      },
+      "presetDevices": {
+        "Rg001": true,
+        "Rg002": true,
+        "V1002": true,
+        "M1004": true,
+        "M1003": true,
+        "M1002": true,
+        "M1602": true,
+        "V1602": true,
+        "M1102": true,
+        "M1101": true,
+        "V1601": true,
+        "M1601": true,
+        "M1001": true,
+        "M1006": true,
+        "V1001": true
+      },
+      "inject": {
+        "faults": [
+          {
+            "deviceId": "Lit101",
+            "kind": "freeze",
+            "value": 1965,
+            "message": "Lit101 液位高高报警（≥98%）"
+          }
+        ],
+        "suppressAutoSettings": [
+          "autoFuelCutoff"
+        ],
+        "alarmText": "储罐液位 Lit101 达到 98% 高高报警，请立即关闭加注切断阀 M1102、M1602！"
+      },
+      "resolve": {
+        "timeoutSec": 60,
+        "afterResolve": "emergency-stop",
+        "penaltyOnFail": 15,
+        "hint": "立即在燃料储舱或甲醇加注界面关闭 M1102 与 M1602，切断进罐管路。",
+        "checks": [
+          {
+            "deviceId": "M1102",
+            "expect": "closed",
+            "weight": 0.5,
+            "label": "关闭切断阀 M1102"
+          },
+          {
+            "deviceId": "M1602",
+            "expect": "closed",
+            "weight": 0.5,
+            "label": "关闭切断阀 M1602"
+          }
+        ]
+      }
+    },
+    {
+      "id": "engine-fault-cutoff",
+      "name": "1号主机 Engine01 故障紧急隔离",
+      "severity": "critical",
+      "flows": [
+        "supply-main"
+      ],
+      "page": "engine",
+      "weight": 16,
+      "trigger": {
+        "minElapsedSec": 18,
+        "requireRunning": [
+          "Engine01"
+        ]
+      },
+      "presetDevices": {
+        "V1102": true,
+        "M1201": true,
+        "FL100": true,
+        "V1201": true,
+        "P101": true,
+        "D1201": true,
+        "V1203": true,
+        "V1206": true,
+        "V1207": true,
+        "V1231": true,
+        "M1301": true,
+        "Engine01": true,
+        "V1232": true,
+        "M1302": true,
+        "Engine02": true
+      },
+      "inject": {
+        "faults": [
+          {
+            "deviceId": "Engine01",
+            "kind": "failure",
+            "message": "1号主机运行故障停机"
+          }
+        ],
+        "suppressAutoSettings": [
+          "autoFuelCutoff"
+        ],
+        "alarmText": "1号主机 Engine01 突发运行故障，请立即关闭主机支路切断阀 M1301、V1231 完成隔离！"
+      },
+      "resolve": {
+        "timeoutSec": 75,
+        "afterResolve": "continue",
+        "penaltyOnFail": 15,
+        "hint": "前往发动机舱关闭 Engine01 支路切断阀 M1301 与 V1231，确保故障主机与总管隔离。",
+        "checks": [
+          {
+            "deviceId": "Engine01",
+            "expect": "closed",
+            "weight": 0.3,
+            "label": "停止 Engine01"
+          },
+          {
+            "deviceId": "M1301",
+            "expect": "closed",
+            "weight": 0.4,
+            "label": "关闭切断阀 M1301"
+          },
+          {
+            "deviceId": "V1231",
+            "expect": "closed",
+            "weight": 0.3,
+            "label": "关闭隔离阀 V1231"
+          }
+        ]
+      }
+    },
+    {
+      "id": "water-pump-failure",
+      "name": "水乙二醇循环泵 P401 故障",
+      "severity": "high",
+      "flows": [
+        "heating",
+        "cooling"
+      ],
+      "page": "water",
+      "weight": 25,
+      "trigger": {
+        "minElapsedSec": 12,
+        "requireRunning": [
+          "P401"
+        ]
+      },
+      "presetDevices": {
+        "V1404": true,
+        "V1403": true,
+        "P401": true,
+        "V1401": true,
+        "V1402": true,
+        "C1401": true,
+        "P402": true
+      },
+      "inject": {
+        "faults": [
+          {
+            "deviceId": "P401",
+            "kind": "failure",
+            "message": "水乙二醇循环泵 P401 故障停机"
+          }
+        ],
+        "suppressAutoSettings": [
+          "autoWater"
+        ],
+        "alarmText": "水乙二醇循环泵 P401 故障停机，请停止辅助泵 P402 并关闭关联隔离阀 V1401、V1403。"
+      },
+      "resolve": {
+        "timeoutSec": 75,
+        "afterResolve": "emergency-stop",
+        "penaltyOnFail": 15,
+        "hint": "前往冷热水撬块关闭 P401、P402，并关闭隔离阀 V1401、V1403。",
+        "checks": [
+          {
+            "deviceId": "P401",
+            "expect": "closed",
+            "weight": 0.35,
+            "label": "关闭故障泵 P401"
+          },
+          {
+            "deviceId": "P402",
+            "expect": "closed",
+            "weight": 0.25,
+            "label": "停止辅助泵 P402"
+          },
+          {
+            "deviceId": "V1401",
+            "expect": "closed",
+            "weight": 0.2,
+            "label": "关闭隔离阀 V1401"
+          },
+          {
+            "deviceId": "V1403",
+            "expect": "closed",
+            "weight": 0.2,
+            "label": "关闭隔离阀 V1403"
+          }
+        ]
+      }
+    }
+  ]
+}
