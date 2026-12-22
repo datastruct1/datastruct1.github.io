@@ -1,0 +1,14 @@
+{
+  "mode": "standalone",
+  "splitEditions": false,
+  "showWorkspaces": false,
+  "showExamEntry": true,
+  "enableClassroomLan": false,
+  "examEntryLabel": "练习 / 模拟考试",
+  "randomFaults": {
+    "enabled": true,
+    "probability": 0.45,
+    "maxPerRun": 1,
+    "checkIntervalSec": 5
+  }
+}
